@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme {
+  --color-lavender: #e8e4f3;
+  --color-lavender-light: #f3f0fa;
+  --color-purple-accent: #7c5cbf;
+  --color-purple-dark: #5a3d96;
+  --color-purple-light: #a78bfa;
+  --color-income: #22c55e;
+  --color-expense: #ef4444;
+  --color-card: #ffffff;
+  --color-text-primary: #1e1b2e;
+  --color-text-secondary: #6b7280;
+  --color-text-muted: #9ca3af;
+  --color-border: #e5e7eb;
+}
+
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: var(--color-lavender);
+    color: var(--color-text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-purple-light);
+    border-radius: 3px;
+  }
+}
+
+@layer utilities {
+  .card {
+    background: var(--color-card);
+    border-radius: 16px;
+    box-shadow: 0 2px 12px rgba(124, 92, 191, 0.08);
+    transition: all 0.2s ease;
+  }
+  .card:hover {
+    box-shadow: 0 4px 20px rgba(124, 92, 191, 0.14);
+  }
+}
