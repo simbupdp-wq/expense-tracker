@@ -8,7 +8,7 @@ https://taupe-griffin-99cb73.netlify.app/
 ## ✨ Features
 - Authentication (Signup/Login)
 - Add income & expenses
-- Dashboard analytics (day/week/month)
+- Dashboard analytics (week/month)
 - Budget tracking
 - Dark & Light mode
 - Responsive UI
