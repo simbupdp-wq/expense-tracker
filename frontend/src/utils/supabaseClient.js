@@ -7,7 +7,14 @@ if (!supabaseUrl || !supabaseAnonKey) {
   console.warn('Supabase env vars not set — auth will not work');
 }
 
+export const isSupabaseConfigured = Boolean(
+  supabaseUrl &&
+  supabaseAnonKey &&
+  !supabaseUrl.includes('placeholder')
+);
+
 export const supabase = createClient(
   supabaseUrl || 'https://placeholder.supabase.co',
   supabaseAnonKey || 'placeholder'
 );
+

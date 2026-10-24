@@ -1,181 +1,179 @@
-import { useState } from 'react';
-import { X } from 'lucide-react';
+﻿import { useState, useEffect } from 'react';
+import { X, DollarSign, Calendar, Tag, FileText, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import GlassSelect from './GlassSelect';
 
-const categories = [
-  'Internet',
-  'Groceries',
-  'Laundry',
-  'Services',
-  'Miscellaneous',
-  'Outings',
-  'Car',
-  'Work',
-  'Other',
+const INCOME_CATS = ['Salary', 'Bonus', 'Gift', 'Freelance', 'Investment', 'Pocket Money', 'Other'];
+const EXPENSE_CATS = [
+  'Groceries', 'Rent', 'Food', 'Transport', 'Bills', 'Shopping', 'Health',
+  'Entertainment', 'Internet', 'Laundry', 'Car', 'Outings', 'Services', 'Miscellaneous', 'Other',
 ];
 
-export default function AddTransactionModal({ isOpen, onClose, onSubmit }) {
-  const [form, setForm] = useState({
-    title: '',
-    amount: '',
-    category: categories[0],
-    type: 'expense',
-    date: new Date().toISOString().split('T')[0],
-  });
-  const [errors, setErrors] = useState({});
-  const [submitting, setSubmitting] = useState(false);
+const defaultForm = { type: 'expense', category: '', amount: '', date: '', title: '' };
+
+export default function AddTransactionModal({ isOpen, onClose, onSubmit, editData = null }) {
+  const [form, setForm] = useState(defaultForm);
+  const [loading, setLoading] = useState(false);
+  const isEdit = !!editData;
+
+  useEffect(() => {
+    if (isOpen) {
+      if (editData) {
+        setForm({
+          type: editData.type || 'expense',
+          category: editData.category || '',
+          amount: String(editData.amount || ''),
+          date: editData.date || '',
+          title: editData.title || '',
+        });
+      } else {
+        setForm({ ...defaultForm, date: new Date().toISOString().split('T')[0] });
+      }
+    }
+  }, [isOpen, editData]);
 
   if (!isOpen) return null;
 
-  const validate = () => {
-    const e = {};
-    if (!form.title.trim()) e.title = 'Title is required';
-    if (!form.amount || Number(form.amount) <= 0) e.amount = 'Amount must be a positive number';
-    if (!form.category) e.category = 'Category is required';
-    if (!form.date) e.date = 'Date is required';
-    setErrors(e);
-    return Object.keys(e).length === 0;
+  const categories = form.type === 'income' ? INCOME_CATS : EXPENSE_CATS;
+
+  const set = (key, val) => {
+    setForm((prev) => {
+      const next = { ...prev, [key]: val };
+      if (key === 'type') next.category = '';
+      return next;
+    });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!validate()) return;
-
-    setSubmitting(true);
-    const success = await onSubmit({
-      ...form,
-      amount: parseFloat(form.amount),
-    });
-    setSubmitting(false);
-
-    if (success) {
-      setForm({
-        title: '',
-        amount: '',
-        category: categories[0],
-        type: 'expense',
-        date: new Date().toISOString().split('T')[0],
-      });
-      onClose();
-    }
+    const amount = parseFloat(form.amount);
+    if (!form.category || !form.amount || isNaN(amount) || amount <= 0 || !form.date) return;
+    setLoading(true);
+    const ok = await onSubmit({
+      type: form.type,
+      category: form.category,
+      amount,
+      date: form.date,
+      title: form.title || form.category,
+    }, editData?.id);
+    setLoading(false);
+    if (ok) onClose();
   };
 
-  const inputClass = (field) =>
-    `w-full px-4 py-2.5 rounded-xl border text-sm transition-all duration-200 outline-none ${
-      errors[field]
-        ? 'border-expense bg-red-50 focus:ring-2 focus:ring-expense/30'
-        : 'border-border bg-lavender-light focus:border-purple-accent focus:ring-2 focus:ring-purple-accent/20'
-    }`;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
-
-      {/* Modal */}
-      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 animate-in">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-lg font-bold text-text-primary">Add Transaction</h2>
+    <div
+      className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div className="card w-full max-w-sm p-6 shadow-2xl">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-5">
+          <h2 id="modal-title" className="text-base font-bold text-gray-900 dark:text-white">
+            {isEdit ? 'Edit Transaction' : 'Add Transaction'}
+          </h2>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-lavender text-text-muted transition-colors duration-200"
+            className="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-white/10 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
+            aria-label="Close modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Title */}
+        {/* Type toggle */}
+        <div className="flex items-center gap-2 mb-4 p-1 bg-gray-100 dark:bg-white/8 rounded-xl">
+          {['expense', 'income'].map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => set('type', t)}
+              className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-sm font-medium transition-all duration-200 ${
+                form.type === t
+                  ? t === 'expense'
+                    ? 'bg-red-500 text-white shadow-sm'
+                    : 'bg-green-500 text-white shadow-sm'
+                  : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
+              }`}
+              aria-pressed={form.type === t}
+            >
+              {t === 'expense' ? <ArrowDownRight className="w-3.5 h-3.5" aria-hidden="true" /> : <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />}
+              {t.charAt(0).toUpperCase() + t.slice(1)}
+            </button>
+          ))}
+        </div>
+
+        <form onSubmit={handleSubmit} noValidate className="space-y-3">
+          {/* Category */}
           <div>
-            <label className="block text-xs font-medium text-text-secondary mb-1">Title</label>
-            <input
-              type="text"
-              className={inputClass('title')}
-              placeholder="e.g. Grocery shopping"
-              value={form.title}
-              onChange={(e) => setForm({ ...form, title: e.target.value })}
+            <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+              <Tag className="w-3.5 h-3.5 inline mr-1" aria-hidden="true" />Category
+            </label>
+            <GlassSelect
+              options={categories}
+              value={form.category}
+              onChange={(v) => set('category', v)}
+              placeholder="Select category"
             />
-            {errors.title && <p className="text-xs text-expense mt-1">{errors.title}</p>}
           </div>
 
           {/* Amount */}
           <div>
-            <label className="block text-xs font-medium text-text-secondary mb-1">Amount ($)</label>
+            <label htmlFor="txn-amount" className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+              <DollarSign className="w-3.5 h-3.5 inline mr-1" aria-hidden="true" />Amount (₹)
+            </label>
             <input
+              id="txn-amount"
               type="number"
+              min="0.01"
               step="0.01"
-              min="0"
-              className={inputClass('amount')}
-              placeholder="0.00"
               value={form.amount}
-              onChange={(e) => setForm({ ...form, amount: e.target.value })}
+              onChange={(e) => set('amount', e.target.value)}
+              placeholder="0.00"
+              required
+              className="field"
             />
-            {errors.amount && <p className="text-xs text-expense mt-1">{errors.amount}</p>}
           </div>
 
-          {/* Type */}
+          {/* Description (optional title) */}
           <div>
-            <label className="block text-xs font-medium text-text-secondary mb-1">Type</label>
-            <div className="flex gap-2">
-              {['expense', 'income'].map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => setForm({ ...form, type: t })}
-                  className={`flex-1 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
-                    form.type === t
-                      ? t === 'expense'
-                        ? 'bg-expense text-white shadow-md'
-                        : 'bg-income text-white shadow-md'
-                      : 'bg-lavender-light text-text-secondary hover:bg-lavender'
-                  }`}
-                >
-                  {t.charAt(0).toUpperCase() + t.slice(1)}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Category */}
-          <div>
-            <label className="block text-xs font-medium text-text-secondary mb-1">Category</label>
-            <select
-              className={inputClass('category')}
-              value={form.category}
-              onChange={(e) => setForm({ ...form, category: e.target.value })}
-            >
-              {categories.map((c) => (
-                <option key={c} value={c}>{c}</option>
-              ))}
-            </select>
-            {errors.category && <p className="text-xs text-expense mt-1">{errors.category}</p>}
+            <label htmlFor="txn-title" className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+              <FileText className="w-3.5 h-3.5 inline mr-1" aria-hidden="true" />Description (optional)
+            </label>
+            <input
+              id="txn-title"
+              type="text"
+              value={form.title}
+              onChange={(e) => set('title', e.target.value)}
+              placeholder="E.g. Monthly rent, Lunch..."
+              className="field"
+            />
           </div>
 
           {/* Date */}
           <div>
-            <label className="block text-xs font-medium text-text-secondary mb-1">Date</label>
+            <label htmlFor="txn-date" className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+              <Calendar className="w-3.5 h-3.5 inline mr-1" aria-hidden="true" />Date
+            </label>
             <input
+              id="txn-date"
               type="date"
-              className={inputClass('date')}
               value={form.date}
-              onChange={(e) => setForm({ ...form, date: e.target.value })}
+              max={new Date().toISOString().split('T')[0]}
+              onChange={(e) => set('date', e.target.value)}
+              required
+              className="field"
             />
-            {errors.date && <p className="text-xs text-expense mt-1">{errors.date}</p>}
           </div>
 
           {/* Submit */}
           <button
             type="submit"
-            disabled={submitting}
-            className="w-full py-3 rounded-xl bg-purple-accent text-white font-semibold text-sm hover:bg-purple-dark transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-purple-accent/25"
+            disabled={loading || !form.category || !form.amount || !form.date}
+            className="btn-brand w-full py-2.5 mt-1 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {submitting ? (
-              <span className="flex items-center justify-center gap-2">
-                <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-                Saving…
-              </span>
-            ) : (
-              'Add Transaction'
-            )}
+            {loading ? 'Saving…' : isEdit ? 'Save Changes' : 'Add Transaction'}
           </button>
         </form>
       </div>

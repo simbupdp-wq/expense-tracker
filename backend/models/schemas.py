@@ -15,7 +15,15 @@ class LoginRequest(BaseModel):
 
 
 class TransactionCreate(BaseModel):
-    title: str = Field(..., min_length=1)
+    title: Optional[str] = ""
+    amount: float = Field(..., gt=0)
+    type: str = Field(..., pattern="^(income|expense)$")
+    category: str = Field(..., min_length=1)
+    date: date
+
+
+class TransactionUpdate(BaseModel):
+    title: Optional[str] = ""
     amount: float = Field(..., gt=0)
     type: str = Field(..., pattern="^(income|expense)$")
     category: str = Field(..., min_length=1)

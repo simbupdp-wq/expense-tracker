@@ -1,56 +1,247 @@
 @import "tailwindcss";
 
+/* ============================================================
+   Trackit! Design System
+   Dark  → near-black surfaces, white text, green/coral accents
+   Light → warm dusky-white surfaces, charcoal text
+   ============================================================ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------- Design tokens ---------- */
 @theme {
-  --color-lavender: #e8e4f3;
-  --color-lavender-light: #f3f0fa;
-  --color-purple-accent: #7c5cbf;
-  --color-purple-dark: #5a3d96;
-  --color-purple-light: #a78bfa;
-  --color-income: #22c55e;
-  --color-expense: #ef4444;
-  --color-card: #ffffff;
-  --color-text-primary: #1e1b2e;
-  --color-text-secondary: #6b7280;
-  --color-text-muted: #9ca3af;
-  --color-border: #e5e7eb;
+  /* Green accent (income, positive, primary actions) */
+  --color-brand:          #22c55e;
+  --color-brand-dark:     #16a34a;
+  --color-brand-light:    #4ade80;
+
+  /* Income / Expense semantic colours */
+  --color-income:         #22c55e;
+  --color-expense:        #f87171;
+
+  /* Dark theme surfaces */
+  --color-dark-page:      #080808;
+  --color-dark-card:      #111111;
+  --color-dark-card-2:    #181818;
+  --color-dark-border:    rgba(255,255,255,0.08);
+  --color-dark-muted:     #6b7280;
+
+  /* Light theme surfaces */
+  --color-light-page:     #F5F3EE;
+  --color-light-card:     #FDFCFA;
+  --color-light-card-2:   #F0EDE7;
+  --color-light-border:   rgba(0,0,0,0.08);
+  --color-light-muted:    #71717a;
+
+  /* Sidebar */
+  --color-sidebar-dark:   #0e0e0e;
+  --color-sidebar-light:  #F0EDE7;
+
+  /* Typography */
+  --color-text-primary:   #ffffff;
+  --color-text-secondary: #9ca3af;
+
+  /* Keep legacy tokens used by a few components */
+  --color-purple-light:   #22c55e;
+  --color-purple-accent:  #22c55e;
 }
 
+/* ---------- Base styles ---------- */
 @layer base {
-  * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
 
   body {
     font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background-color: var(--color-lavender);
-    color: var(--color-text-primary);
+    background-color: #F5F3EE;   /* light default */
+    color: #1c1c1e;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+    transition: background-color 0.25s ease, color 0.25s ease;
   }
 
-  /* Custom scrollbar */
-  ::-webkit-scrollbar {
-    width: 6px;
+  /* ---------- DARK THEME ---------- */
+  .dark body {
+    background-color: #080808;
+    color: #f1f5f9;
   }
-  ::-webkit-scrollbar-track {
-    background: transparent;
+
+  /* ---------- Scrollbar ---------- */
+  ::-webkit-scrollbar        { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track  { background: transparent; }
+  ::-webkit-scrollbar-thumb  {
+    background: rgba(100,100,100,0.3);
+    border-radius: 4px;
   }
-  ::-webkit-scrollbar-thumb {
-    background: var(--color-purple-light);
-    border-radius: 3px;
+  .dark ::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.12);
   }
+
+  /* ---------- Date input colour scheme ---------- */
+  input[type="date"] { color-scheme: light; }
+  .dark input[type="date"] { color-scheme: dark; }
 }
 
+/* ---------- Utility classes ---------- */
 @layer utilities {
-  .card {
-    background: var(--color-card);
+
+  /* Surface: light mode card */
+  .surface {
+    background-color: #FDFCFA;
+    border: 1px solid rgba(0,0,0,0.07);
     border-radius: 16px;
-    box-shadow: 0 2px 12px rgba(124, 92, 191, 0.08);
-    transition: all 0.2s ease;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+    transition: background-color 0.25s ease, border-color 0.25s ease;
   }
-  .card:hover {
-    box-shadow: 0 4px 20px rgba(124, 92, 191, 0.14);
+
+  /* Surface: dark mode card */
+  .dark .surface {
+    background-color: #111111;
+    border: 1px solid rgba(255,255,255,0.07);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.5), 0 4px 16px rgba(0,0,0,0.3);
+  }
+
+  /* Card = alias for surface (keeps old component classes working) */
+  .card {
+    background-color: #FDFCFA;
+    border: 1px solid rgba(0,0,0,0.07);
+    border-radius: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+  }
+  .dark .card {
+    background-color: #111111;
+    border: 1px solid rgba(255,255,255,0.07);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.5), 0 4px 16px rgba(0,0,0,0.3);
+  }
+
+  /* Glass stays as a glass variant for auth pages */
+  .glass {
+    background: rgba(255,255,255,0.70);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(0,0,0,0.08);
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.10);
+  }
+  .dark .glass {
+    background: rgba(20,20,20,0.85);
+    border: 1px solid rgba(255,255,255,0.10);
+  }
+
+  /* Sidebar surface */
+  .sidebar-surface {
+    background-color: #EDEBE5;
+    border-right: 1px solid rgba(0,0,0,0.07);
+    transition: background-color 0.25s ease;
+  }
+  .dark .sidebar-surface {
+    background-color: #0e0e0e;
+    border-right: 1px solid rgba(255,255,255,0.06);
+  }
+
+  /* Brand button */
+  .btn-brand {
+    background-color: #22c55e;
+    color: #fff;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    box-shadow: 0 2px 8px rgba(34,197,94,0.30);
+  }
+  .btn-brand:hover  { background-color: #16a34a; box-shadow: 0 4px 16px rgba(34,197,94,0.40); }
+  .btn-brand:active { transform: scale(0.97); }
+
+  /* Ghost button */
+  .btn-ghost {
+    background-color: transparent;
+    border: 1px solid rgba(0,0,0,0.12);
+    border-radius: 12px;
+    font-weight: 500;
+    font-size: 0.875rem;
+    color: #374151;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .btn-ghost:hover { background-color: rgba(0,0,0,0.05); }
+  .dark .btn-ghost {
+    border-color: rgba(255,255,255,0.12);
+    color: #d1d5db;
+  }
+  .dark .btn-ghost:hover { background-color: rgba(255,255,255,0.07); }
+
+  /* Input field */
+  .field {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    border: 1px solid rgba(0,0,0,0.12);
+    background-color: rgba(0,0,0,0.03);
+    font-size: 0.875rem;
+    color: #1c1c1e;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .field:focus {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34,197,94,0.15);
+  }
+  .dark .field {
+    border-color: rgba(255,255,255,0.12);
+    background-color: rgba(255,255,255,0.05);
+    color: #f1f5f9;
+  }
+  .dark .field:focus {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34,197,94,0.20);
+  }
+  .field::placeholder { color: #9ca3af; }
+
+  /* Text helpers */
+  .text-primary   { color: #1c1c1e; }
+  .dark .text-primary   { color: #f1f5f9; }
+  .text-secondary { color: #6b7280; }
+  .dark .text-secondary { color: #9ca3af; }
+  .text-muted     { color: #9ca3af; }
+  .dark .text-muted     { color: #6b7280; }
+
+  /* Nav active item */
+  .nav-active {
+    background-color: rgba(34,197,94,0.12);
+    color: #16a34a;
+  }
+  .dark .nav-active {
+    background-color: rgba(34,197,94,0.15);
+    color: #4ade80;
+  }
+  .nav-item {
+    color: #6b7280;
+    border-radius: 12px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .nav-item:hover {
+    background-color: rgba(0,0,0,0.05);
+    color: #1c1c1e;
+  }
+  .dark .nav-item { color: #9ca3af; }
+  .dark .nav-item:hover {
+    background-color: rgba(255,255,255,0.06);
+    color: #f1f5f9;
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* Mobile card radius */
+  @media (max-width: 640px) {
+    .card, .surface, .glass { border-radius: 12px; }
   }
 }
+

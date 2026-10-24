@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException
 from models.schemas import SignUpRequest, LoginRequest
-from services.supabase_service import supabase
+from services.supabase_service import supabase_auth_signup, supabase_auth_login, db_insert
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
@@ -9,28 +9,32 @@ router = APIRouter(prefix="/auth", tags=["Auth"])
 async def signup(data: SignUpRequest):
     """Create a new user via Supabase Auth and insert a profile row."""
     try:
-        auth_response = supabase.auth.sign_up({
-            "email": data.email,
-            "password": data.password,
-        })
+        auth_data = await supabase_auth_signup(data.email, data.password)
 
-        if not auth_response.user:
+        user_id = auth_data.get("id")
+        if not user_id:
+            # Some Supabase versions nest user data
+            user_id = auth_data.get("user", {}).get("id")
+
+        if not user_id:
             raise HTTPException(status_code=400, detail="Sign-up failed. Email may already be registered.")
 
-        user_id = str(auth_response.user.id)
-
         # Create profile row
-        supabase.table("profiles").insert({
+        await db_insert("profiles", {
             "id": user_id,
             "full_name": data.full_name,
             "monthly_income": 0,
             "monthly_budget": 0,
-        }).execute()
+        })
+
+        access_token = auth_data.get("access_token")
+        if not access_token:
+            access_token = auth_data.get("session", {}).get("access_token") if isinstance(auth_data.get("session"), dict) else None
 
         return {
             "message": "User created successfully",
             "user_id": user_id,
-            "access_token": auth_response.session.access_token if auth_response.session else None,
+            "access_token": access_token,
         }
 
     except HTTPException:
@@ -43,20 +47,14 @@ async def signup(data: SignUpRequest):
 async def login(data: LoginRequest):
     """Authenticate user and return JWT access token."""
     try:
-        auth_response = supabase.auth.sign_in_with_password({
-            "email": data.email,
-            "password": data.password,
-        })
-
-        if not auth_response.user or not auth_response.session:
-            raise HTTPException(status_code=401, detail="Invalid email or password")
+        auth_data = await supabase_auth_login(data.email, data.password)
 
         return {
-            "access_token": auth_response.session.access_token,
-            "refresh_token": auth_response.session.refresh_token,
+            "access_token": auth_data.get("access_token"),
+            "refresh_token": auth_data.get("refresh_token"),
             "user": {
-                "id": str(auth_response.user.id),
-                "email": auth_response.user.email,
+                "id": auth_data.get("user", {}).get("id"),
+                "email": auth_data.get("user", {}).get("email"),
             },
         }
 

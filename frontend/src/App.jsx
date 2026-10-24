@@ -13,8 +13,8 @@ function ProtectedRoute({ children }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-lavender flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-purple-accent animate-spin" />
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-8 h-8 text-green-500 animate-spin" aria-label="Loading" />
       </div>
     );
   }
@@ -56,13 +56,14 @@ export default function App() {
         <Toaster
           position="top-right"
           toastOptions={{
-            duration: 3000,
+            duration: 3500,
             style: {
               borderRadius: '12px',
               background: '#fff',
-              color: '#1e1b2e',
-              boxShadow: '0 4px 20px rgba(124, 92, 191, 0.15)',
+              color: '#1c1c1e',
+              boxShadow: '0 4px 20px rgba(0,0,0,0.10)',
               fontSize: '14px',
+              border: '1px solid rgba(0,0,0,0.07)',
             },
           }}
         />

@@ -35,6 +35,20 @@ export function useTransactions() {
     }
   }, []);
 
+  const editTransaction = useCallback(async (id, txn) => {
+    try {
+      const { data } = await api.put(`/transactions/${id}`, txn);
+      setTransactions((prev) =>
+        prev.map((t) => (t.id === id ? data.transaction : t))
+      );
+      toast.success('Transaction updated!');
+      return true;
+    } catch (err) {
+      toast.error(err.message);
+      return false;
+    }
+  }, []);
+
   const deleteTransaction = useCallback(async (id) => {
     try {
       await api.delete(`/transactions/${id}`);
@@ -49,5 +63,5 @@ export function useTransactions() {
     fetchTransactions();
   }, [fetchTransactions]);
 
-  return { transactions, loading, fetchTransactions, addTransaction, deleteTransaction };
+  return { transactions, loading, fetchTransactions, addTransaction, editTransaction, deleteTransaction };
 }

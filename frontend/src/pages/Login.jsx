@@ -1,100 +1,108 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Sparkles, Mail, Lock, Loader2 } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const { signIn } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!email || !password) {
-      toast.error('Please fill in all fields');
-      return;
-    }
-
+    setError('');
     setLoading(true);
     try {
-      await signIn(email, password);
-      toast.success('Welcome back!');
+      await signIn(email.trim(), password);
       navigate('/');
     } catch (err) {
-      toast.error(err.message || 'Login failed');
+      if (err.message?.includes('Failed to fetch')) {
+        setError('Unable to reach the authentication service. Please check your network connection and configuration.');
+      } else {
+        setError(err.message || 'Login failed. Check your credentials.');
+      }
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-lavender flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen flex items-center justify-center p-4">
+      <div className="w-full max-w-sm">
         {/* Logo */}
-        <div className="flex items-center justify-center gap-2 mb-8">
-          <Sparkles className="w-8 h-8 text-purple-accent" />
-          <span className="text-2xl font-bold text-purple-accent">Zealz</span>
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-green-500 shadow-lg shadow-green-500/30 mb-3">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Trackit!</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Sign in to your account</p>
         </div>
 
-        <div className="card p-8">
-          <h1 className="text-2xl font-bold text-text-primary text-center mb-1">Welcome Back</h1>
-          <p className="text-sm text-text-muted text-center mb-8">Sign in to your account</p>
-
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
-              <label className="block text-xs font-medium text-text-secondary mb-1.5">Email</label>
-              <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-                <input
-                  type="email"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-lavender-light text-sm focus:border-purple-accent focus:ring-2 focus:ring-purple-accent/20 outline-none transition-all duration-200"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
+        <form onSubmit={handleSubmit} noValidate className="card p-6 space-y-4">
+          {error && (
+            <div className="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 rounded-xl px-4 py-3" role="alert">
+              {error}
             </div>
+          )}
 
-            <div>
-              <label className="block text-xs font-medium text-text-secondary mb-1.5">Password</label>
-              <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-                <input
-                  type="password"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-lavender-light text-sm focus:border-purple-accent focus:ring-2 focus:ring-purple-accent/20 outline-none transition-all duration-200"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </div>
+          <div>
+            <label htmlFor="email" className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Email</label>
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              className="field"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="password" className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Password</label>
+            <div className="relative">
+              <input
+                id="password"
+                type={showPw ? 'text' : 'password'}
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="field pr-10"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPw(!showPw)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
+                aria-label={showPw ? 'Hide password' : 'Show password'}
+              >
+                {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
+          </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3 rounded-xl bg-purple-accent text-white font-semibold text-sm hover:bg-purple-dark transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-purple-accent/25"
-            >
-              {loading ? (
-                <span className="flex items-center justify-center gap-2">
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  Signing in…
-                </span>
-              ) : (
-                'Sign In'
-              )}
-            </button>
-          </form>
+          <button
+            type="submit"
+            disabled={loading || !email || !password}
+            className="btn-brand w-full py-2.5 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed mt-1"
+          >
+            {loading && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+            {loading ? 'Signing in…' : 'Sign In'}
+          </button>
 
-          <p className="text-sm text-text-muted text-center mt-6">
-            Don't have an account?{' '}
-            <Link to="/signup" className="text-purple-accent font-medium hover:underline">
-              Sign Up
-            </Link>
+          <p className="text-center text-sm text-gray-500 dark:text-gray-400">
+            No account?{' '}
+            <Link to="/signup" className="text-green-600 dark:text-green-400 font-medium hover:underline">Create one</Link>
           </p>
-        </div>
+        </form>
       </div>
     </div>
   );

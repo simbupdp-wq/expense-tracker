@@ -1,8 +1,13 @@
 import axios from 'axios';
 import { supabase } from './supabaseClient';
 
+const rawApiUrl = import.meta.env.VITE_API_URL;
+const resolvedBaseUrl = rawApiUrl
+  ? rawApiUrl.replace(/\/+$/, '')
+  : (import.meta.env.DEV ? 'http://localhost:8000' : '');
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000',
+  baseURL: resolvedBaseUrl,
   headers: { 'Content-Type': 'application/json' },
 });
 
